@@ -2,7 +2,7 @@
 
 공개 문서에서 근거를 찾아 답하는 RAG 서비스를 직접 만들며 기록한 실습 노트입니다. 단계마다 실행한 명령과 결과를 비교하고, 오류를 어떻게 찾아 고쳤는지 정리합니다.
 
-**[학습 로드맵](ROADMAP.md)** · **[집에서 FastAPI 실행하기](examples/01-fastapi/README.md)** · [예제 코드](examples/01-fastapi/main.py)
+**[학습 로드맵](ROADMAP.md)** · **[맥북에서 시작하기](examples/01-fastapi/README.md#macos)** · [전체 실행 가이드](examples/01-fastapi/README.md) · [예제 코드](examples/01-fastapi/main.py)
 
 14강까지 마쳤습니다. 현재 예제는 PC에서 Python 3.12만으로 실행할 수 있습니다. 15강에서는 질문과 관련된 문서를 찾는 함수를 직접 만들고, 이후 임베딩 검색과 LLM을 연결합니다.
 
