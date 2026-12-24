@@ -4,7 +4,9 @@
 
 **[학습 로드맵](ROADMAP.md)** · **[맥북에서 시작하기](examples/01-fastapi/README.md#macos)** · [전체 실행 가이드](examples/01-fastapi/README.md) · [예제 코드](examples/01-fastapi/main.py)
 
-14강까지 마쳤습니다. 현재 예제는 PC에서 Python 3.12만으로 실행할 수 있습니다. 15강에서는 질문과 관련된 문서를 찾는 함수를 직접 만들고, 이후 임베딩 검색과 LLM을 연결합니다.
+22강에서 Qwen3-8B로 512토큰을 생성했습니다. CPU에서 73.19초, RTX 4070에서 5.97초가 걸렸습니다. 다음 실습에서는 검색한 문단과 질문을 함께 모델에 전달합니다.
+
+**[22강 측정 코드와 결과](docs/03-qwen-inference.md)** · [검색과 Qdrant 실습 노트](docs/02-search-qdrant.html) · [Docker Compose 예제](examples/03-compose)
 
 ## 01 · Docker로 배포한 첫 FastAPI
 
@@ -22,6 +24,6 @@ HTML 파일은 GitHub의 **Download raw file**로 내려받아 브라우저에�
 | 컨테이너를 삭제해도 어떤 파일이 남을까? | 컨테이너 안에서만 만든 파일은 사라졌고, 호스트에서 연결한 파일은 남았습니다. |
 | 질문을 보냈을 때 왜 500이 발생했을까? | 로그에서 필드명 오타를 찾아 수정하고 새 이미지를 실행했습니다. 같은 요청이 200으로 처리됐습니다. |
 
-현재 `POST /ask`는 질문과 글자 수를 돌려줍니다. 다음 단계에서는 공개 문서 검색을 연결하고 답변에 근거를 표시할 예정입니다.
+첫 예제의 `POST /ask`는 질문과 글자 수를 돌려줍니다. [검색 예제](examples/03-compose/main.py)의 `POST /semantic-search`는 Qdrant에서 관련 문단을 찾아 유사도 점수와 함께 반환합니다.
 
 > 이 저장소의 명령은 개인 실습용 예시입니다. 접속 주소, 계정 정보, 운영 설정과 원본 데이터는 포함하지 않습니다.
