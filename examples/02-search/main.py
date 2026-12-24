@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException
+from sentence_transformers import SentenceTransformer
 from pydantic import BaseModel, Field
 from pathlib import Path
 
@@ -103,12 +104,95 @@ def make_chunks(documents):
 
 @app.get("/chunks")
 def get_chunks():
-    document = load_documents()
+    documents = load_documents()
     chunks = make_chunks(documents)
 
 
     return {
-        "document_count": len(document),
+        "document_count": len(documents),
         "chunk_count": len(chunks),
         "chunks": chunks
+    }
+
+
+
+# AI 모델 및 문서 벡터 초기화
+def prepare_search():
+    print("임베딩 모델 로딩 시작")
+
+    model = SentenceTransformer(
+        "intfloat/multilingual-e5-small",
+        device="cpu"
+    )
+
+    documents = load_documents()
+    chunks = make_chunks(documents)
+
+    texts = []
+
+    for chunk in chunks:
+        texts.append("passage: " + chunk["content"])
+
+    chunk_vectors = None
+
+    if texts:
+        chunk_vectors = model.encode(
+            texts,
+            normalize_embeddings=True
+        )
+
+    print("임베딩 모델 로딩 완료")
+    print("청크 개수:", len(chunks))
+
+    return model, chunks, chunk_vectors
+
+@app.post("/semantic-search")
+def semantic_search(
+    body: Question,
+    index=Depends(prepare_search, scope="lifespan")
+):
+    model, chunks, chunk_vectors = index
+
+    query = body.question.strip()
+
+    if not query:
+        raise HTTPException(
+            status_code=422,
+            detail="검색어를 입력해주세요."
+        )
+
+    if not chunks:
+        return {
+            "query": query,
+            "count": 0,
+            "results": []
+        }
+
+    # 질문 임베딩
+    query_vector = model.encode(
+        "query: " + query,
+        normalize_embeddings=True
+    )
+
+    # 코사인 유사도 계산
+    scores = chunk_vectors @ query_vector
+
+    # 상위 3개 검색
+    top_indices = scores.argsort()[::-1][:3]
+
+    results = []
+
+    for i in top_indices:
+        results.append({
+            "id": chunks[i]["id"],
+            "title": chunks[i]["title"],
+            "content": chunks[i]["content"],
+            "start": chunks[i]["start"],
+            "score": round(float(scores[i]), 4)
+        })
+
+    return {
+        "query": query,
+        "count": len(results),
+        "results": results
     }

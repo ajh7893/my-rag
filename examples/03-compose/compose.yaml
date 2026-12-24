@@ -1,0 +1,36 @@
+name: myrag21
+
+services:
+
+  qdrant:
+    image: qdrant/qdrant:v1.21.0
+
+    ports:
+      - "127.0.0.1:16333:6333"
+
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  api:
+    build: .
+
+    ports:
+      - "127.0.0.1:18080:8000"
+
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      HF_HOME: /models
+
+    volumes:
+      - model_cache:/models
+
+    depends_on:
+      - qdrant
+
+volumes:
+
+  qdrant_data:
+    external: true
+    name: myrag-qdrant-data
+
+  model_cache:
